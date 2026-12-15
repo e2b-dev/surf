@@ -5,11 +5,13 @@ import { SANDBOX_TIMEOUT_MS } from "@/lib/config";
 import ratelimit, { getClientIp, getRateLimitConfig } from "@/lib/ratelimit";
 import { Sandbox } from "@e2b/desktop";
 
-async function isActionRateLimited(): Promise<boolean> {
+async function isActionRateLimited(
+  action: "increase_timeout" | "stop_sandbox"
+): Promise<boolean> {
   const { maxRequests, window } = getRateLimitConfig();
   const clientIp = getClientIp(await headers());
   const limit = await ratelimit(
-    `actions_${clientIp}`,
+    `action_${action}_${clientIp}`,
     maxRequests * 5,
     window
   );
@@ -18,7 +20,7 @@ async function isActionRateLimited(): Promise<boolean> {
 
 export async function increaseTimeout(sandboxId: string) {
   try {
-    if (await isActionRateLimited()) {
+    if (await isActionRateLimited("increase_timeout")) {
       return false;
     }
     const desktop = await Sandbox.connect(sandboxId);
@@ -32,7 +34,7 @@ export async function increaseTimeout(sandboxId: string) {
 
 export async function stopSandboxAction(sandboxId: string) {
   try {
-    if (await isActionRateLimited()) {
+    if (await isActionRateLimited("stop_sandbox")) {
       return false;
     }
     const desktop = await Sandbox.connect(sandboxId);
