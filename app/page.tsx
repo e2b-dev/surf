@@ -91,9 +91,13 @@ export default function Home() {
     if (!sandboxId) return;
 
     try {
-      await increaseTimeout(sandboxId);
-      setTimeRemaining(SANDBOX_TIMEOUT_MS / 1000);
-      toast.success("Instance time increased");
+      const success = await increaseTimeout(sandboxId);
+      if (success) {
+        setTimeRemaining(SANDBOX_TIMEOUT_MS / 1000);
+        toast.success("Instance time increased");
+      } else {
+        toast.error("Failed to increase time");
+      }
     } catch (error) {
       console.error("Failed to increase time:", error);
       toast.error("Failed to increase time");
