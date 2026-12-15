@@ -23,6 +23,7 @@
     "@radix-ui/react-scroll-area": "^1.2.3",
     "@radix-ui/react-select": "^2.1.5",
     "@radix-ui/react-separator": "^1.1.2",
+    "@upstash/ratelimit": "^2.2.4",
     "@vercel/analytics": "^1.5.0",
     "@vercel/kv": "^3.0.0",
     "ai": "4.1.25",

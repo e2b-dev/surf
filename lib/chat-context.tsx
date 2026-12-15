@@ -127,6 +127,23 @@ export function ChatProvider({ children }: ChatProviderProps) {
       });
 
       if (!response.ok) {
+        if (response.status === 429) {
+          const message =
+            (await response.text()) ||
+            "You have reached your request limit for the day.";
+          setError(message);
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "system",
+              id: `system-${Date.now()}`,
+              content: message,
+              isError: true,
+            },
+          ]);
+          setIsLoading(false);
+          return;
+        }
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 

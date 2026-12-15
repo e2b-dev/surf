@@ -7,10 +7,26 @@ import {
 import { SANDBOX_TIMEOUT_MS } from "@/lib/config";
 import { OpenAIComputerStreamer } from "@/lib/streaming/openai";
 import { logError } from "@/lib/logger";
+import ratelimit, {
+  createRateLimitResponse,
+  getClientIp,
+  getRateLimitConfig,
+} from "@/lib/ratelimit";
 
 export const maxDuration = 800;
 
 export async function POST(request: Request) {
+  const { maxRequests, window } = getRateLimitConfig();
+  const limit = await ratelimit(
+    getClientIp(request.headers),
+    maxRequests,
+    window
+  );
+
+  if (limit) {
+    return createRateLimitResponse(limit);
+  }
+
   const abortController = new AbortController();
   const { signal } = abortController;
 
