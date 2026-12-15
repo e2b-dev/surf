@@ -16,6 +16,18 @@ import ratelimit, {
 export const maxDuration = 800;
 
 export async function POST(request: Request) {
+  const abortController = new AbortController();
+  const { signal } = abortController;
+
+  if (request.signal.aborted) {
+    abortController.abort();
+    return new Response(null, { status: 499 });
+  }
+
+  request.signal.addEventListener("abort", () => {
+    abortController.abort();
+  });
+
   const { maxRequests, window } = getRateLimitConfig();
   const limit = await ratelimit(
     getClientIp(request.headers),
@@ -23,16 +35,13 @@ export async function POST(request: Request) {
     window
   );
 
+  if (signal.aborted) {
+    return new Response(null, { status: 499 });
+  }
+
   if (limit) {
     return createRateLimitResponse(limit);
   }
-
-  const abortController = new AbortController();
-  const { signal } = abortController;
-
-  request.signal.addEventListener("abort", () => {
-    abortController.abort();
-  });
 
   const {
     messages,
