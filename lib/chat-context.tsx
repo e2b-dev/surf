@@ -133,7 +133,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
             "You have reached your request limit for the day.";
           setError(message);
           setMessages((prev) => [
-            ...prev,
+            ...prev.filter((msg) => msg.id !== userMessage.id),
             {
               role: "system",
               id: `system-${Date.now()}`,
